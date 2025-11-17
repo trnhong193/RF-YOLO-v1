@@ -1,0 +1,83 @@
+# ✅ TRẢ LỜI NGẮN GỌN
+
+## ❓ Raw IQ Annotation Là Gì?
+
+**Annotation JSON là "hóa đơn" chi tiết của từng tín hiệu được tạo:**
+
+```json
+{
+  "fc": 23997587.62,          // Tần số của drone (offset 24 MHz từ 2.4GHz)
+  "bw": 19147835.98,          // Drone chiếm 19 MHz băng thông
+  "power": 0.99,              // Công suất: 99% (gần mạnh nhất)
+  "modulation": "dsss",       // Drone DJI dùng DSSS
+  "start_time": 0.0034,       // Drone xuất hiện lúc 3.4ms
+  "duration": 0.0216,         // Drone tồn tại 21.6ms
+  "snr_db": -6.1              // Tín hiệu yếu (-6dB so với nhiễu)
+}
+```
+
+---
+
+## ❓ Annotation Spectrogram Như Nào?
+
+**Cùng một annotation JSON cho cả Raw IQ và Spectrogram!**
+
+Chỉ cần chuyển đổi từ signal parameters thành bounding box trên ảnh:
+
+```
+Signal parameters (thời gian, tần số)
+        ↓ (ánh xạ tọa độ)
+Bounding box trên spectrogram 256×256
+        ↓
+YOLO training format
+```
+
+Ví dụ:
+- `start_time=0.0034s, duration=0.0216s` → `x_center=0.135, width=0.432` (trên ảnh)
+- `fc=24MHz, bw=19MHz` → `y_center=0.512, height=0.798` (trên ảnh)
+
+---
+
+## 📁 Lưu Ở Đâu?
+
+```
+data/
+├── raw_iq/{band}/{split}/           ← IQ samples (.npy)
+├── spectrograms/{band}/{split}/     ← Ảnh spectrogram (.npy)
+├── annotations/{band}/{split}/      ← ✅ JSON annotation (CHUNG cho cả 2)
+└── yolo_labels/{band}/{split}/      ← YOLO format labels (.txt)
+```
+
+**⚠️ Quan Trọng: Một file JSON dùng cho Raw IQ + Spectrogram cùng lúc!**
+
+---
+
+## 🎯 Sử Dụng
+
+```python
+# Load annotation (cho cả raw_iq và spectrogram)
+with open('annotations/2.4GHz/train/train_2.4GHz_00008.json') as f:
+    anno = json.load(f)
+
+# Annotation chứa thông tin về tất cả tín hiệu trong mẫu
+for signal in anno['signals']:
+    print(f"Drone: {signal['class']}")
+    print(f"Tần số: {signal['center_freq']/1e9:.1f}GHz + {signal['fc']/1e6:.1f}MHz")
+    print(f"Băng thông: {signal['bw']/1e6:.1f} MHz")
+    print(f"SNR: {signal['snr_db']:.1f} dB")
+```
+
+---
+
+## ✨ Chạy Demo
+
+```bash
+python annotation_demo.py
+```
+
+Sẽ tự động:
+1. ✅ Load sample
+2. ✅ In annotation thông tin (fc, bw, power, snr, v.v.)
+3. ✅ Chuyển đổi sang YOLO format (x_center, y_center, width, height)
+4. ✅ Vẽ spectrogram với bounding boxes
+5. ✅ Export YOLO labels

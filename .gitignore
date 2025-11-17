@@ -1,0 +1,39 @@
+# === BỎ CÁC THƯ MỤC LỚN KHÔNG CẦN ĐẨY LÊN GIT ===
+data/
+checkpoints/
+logs/
+results/
+__pycache__/
+
+# Synthetic data / annotation
+*.npy
+*.npz
+*.jsonl
+
+# Model weights
+*.pt
+*.pth
+
+# VSCode
+.vscode/
+
+# Python cache / build files
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+build/
+dist/
+
+# Jupyter notebook checkpoint
+.ipynb_checkpoints/
+
+# Environment / venv
+env/
+venv/
+.venv/
+
+# System files
+.DS_Store
+Thumbs.db
